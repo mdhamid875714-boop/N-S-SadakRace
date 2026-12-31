@@ -1,0 +1,45 @@
+# GitHub Actions workflow: builds an Android APK from index.html using Cordova.
+# Save this file as .github/workflows/apk.yml in your GitHub repository.
+name: Build Sadak Race 3D APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Cordova
+        run: npm install -g cordova
+
+      - name: Create Android app project
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          cordova create app com.sarfaraz.sadakrace "Sadak Race 3D"
+          cp -R www/. app/www/
+          cd app
+          cordova platform add android
+          cordova build android --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sadak-Race-3D-APK
+          path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
